@@ -963,7 +963,8 @@ body.sidebar-collapsed .sidebar-toggle{
 .crm-table th:nth-child(5), .crm-table td:nth-child(5){width:170px;}
 .crm-table th:nth-child(6), .crm-table td:nth-child(6){width:210px;}
 .crm-table th:nth-child(7), .crm-table td:nth-child(7){width:150px;}
-.crm-table th:nth-child(8), .crm-table td:nth-child(8){width:230px;}
+.crm-table th:nth-child(8), .crm-table td:nth-child(8){width:200px;}
+.crm-table th:nth-child(9), .crm-table td:nth-child(9){width:230px;}
 
 thead th{
   position:sticky;
@@ -1076,8 +1077,16 @@ tbody td{
 }
 .stat:hover{ transform:none; }
 @media (max-width: 1400px){
-  .crm-table th:nth-child(8), .crm-table td:nth-child(8){width:210px;}
+  .crm-table th:nth-child(9), .crm-table td:nth-child(9){width:210px;}
 }
+/* ===== Nota del estado ===== */
+.nota-estado-cell{display:block;width:100%;text-align:left;font:inherit;font-size:12px;line-height:1.35;color:var(--text);background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:6px 8px;cursor:pointer;white-space:normal;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.nota-estado-cell:hover{border-color:var(--accent);border-style:solid;}
+.nota-estado-cell.empty{color:var(--text-hint);background:none;font-size:11px;opacity:.75;}
+.nota-estado-cell.empty:hover{opacity:1;color:var(--accent);}
+.nota-estado-panel{margin:-2px 0 10px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--bg);border-radius:6px;font-size:13px;color:var(--text);white-space:pre-wrap;word-break:break-word;cursor:pointer;}
+.nota-estado-panel.empty{border-left-color:var(--border);color:var(--text-hint);font-size:12px;}
+
 
 
 /* ===== UX v4 · chips más grandes sin texto "copiar" ===== */
@@ -2402,6 +2411,7 @@ function renderTable(){
     <th>✈️ Telegram</th>
     <th onclick="doSort('correo')" style="cursor:pointer">📧 Correo ${sf==='correo'?sd===1?'↑':'↓':''}</th>
     <th onclick="doSort('status')" style="cursor:pointer">🔵 Estado ${sf==='status'?sd===1?'↑':'↓':''}</th>
+    <th>📝 Nota</th>
     <th>⚙️ Acciones</th>`;
   }
 
@@ -2411,7 +2421,7 @@ function renderTable(){
   const arr=all.slice((page-1)*PS,page*PS);
   const tbody=document.getElementById('tbody');
   if(!arr.length){
-    tbody.innerHTML=`<tr><td colspan="8"><div class="empty">No hay contactos en esta sección</div></td></tr>`;
+    tbody.innerHTML=`<tr><td colspan="9"><div class="empty">No hay contactos en esta sección</div></td></tr>`;
     document.getElementById('pagination').innerHTML='';
     return;
   }
@@ -2480,6 +2490,7 @@ function renderTable(){
         ${c.correo?`<div class="data-cell"><div class="copy-cell copy-chip" data-copy="${emailVal}"><span class="cell-primary email-text">${c.correo}</span></div></div>`:'<span class="muted-dash">—</span>'}
       </td>
       <td><span class="pill ${SC[c.status]||''}" onclick="openMove('${c._id}')">${SE[c.status]||''} ${c.status||'—'}</span></td>
+      <td>${notaEstadoCell(c)}</td>
       <td>
         <div class="actions">
           ${(c.status==='Activado'&&(du(c.vencimiento)!==null&&du(c.vencimiento)<=1))||(c.status==='Vencido'&&c.status!=='Aviso enviado')||(c.status==='Activado'&&du(c.vencimiento)<0)?`<button class="btn" style="color:#1a5c38;border-color:#1a6b47" onclick="sendAviso('${c._id}')">📢 Aviso</button>`:''}
@@ -2631,8 +2642,9 @@ function renderCrunchyTable(){
     <th onclick="doSort('telefono')">Teléfono</th>
     <th onclick="doSort('vencimiento')">Vencimiento</th>
     <th onclick="doSort('status')">Estado</th>
+    <th>Nota</th>
     <th>Acciones</th>`;
-  if(!arr.length){tbody.innerHTML=`<tr><td colspan="9"><div class="empty">No hay perfiles en esta sección</div></td></tr>`;document.getElementById('pagination').innerHTML='';return;}
+  if(!arr.length){tbody.innerHTML=`<tr><td colspan="10"><div class="empty">No hay perfiles en esta sección</div></td></tr>`;document.getElementById('pagination').innerHTML='';return;}
   tbody.innerHTML=arr.map(c=>{
     const isSel=sel.has(c._id);
     const sc=CRUNCHY_SC[c.status]||'p-pendiente';
@@ -2660,6 +2672,7 @@ function renderCrunchyTable(){
       <td><a href="tel:${c.telefono}" class="tel-link">${c.telefono||'—'}</a></td>
       <td class="${dc(c.vencimiento)}">${fd(c.vencimiento)}<span style="font-size:11px">${ds(c.vencimiento)}</span></td>
       <td><span class="pill ${sc}" onclick="openMove('${c._id}')">${c.status||'—'}</span></td>
+      <td>${notaEstadoCell(c)}</td>
       <td><div class="actions">
         ${(c.status==='Activado'&&(du(c.vencimiento)!==null&&du(c.vencimiento)<=1))||(c.status==='Vencido'&&c.status!=='Aviso enviado')||(c.status==='Activado'&&du(c.vencimiento)<0)?`<button class="btn" style="font-size:11px;padding:3px 8px;color:#1a5c38;border-color:#1a6b47" onclick="sendAviso('${c._id}')">📢 Aviso</button>`:''}
         ${c.status==='Aviso enviado'?`<button class="btn" onclick="undoAviso('${c._id}')" style="font-size:11px;padding:3px 8px;color:var(--warn);border-color:var(--warn)">↩ Deshacer</button>`:''}
@@ -3293,6 +3306,11 @@ window.openMove=function(id){
   const gStatuses=(g?g.statuses:null)||ALL_STATUSES;
   const isCrunchyGroup=g&&g.type==='crunchyroll';
   document.getElementById('status-grid').innerHTML=gStatuses.map(s=>`<div class="status-opt${c?.status===s?' selected':''}" onclick="setStatus('${id}','${s}')">${isCrunchyGroup?'':(SE[s]||'')+' '}${s}</div>`).join('');
+  const bulk=sel.size>0;
+  const notaEl=document.getElementById('move-nota');
+  notaEl.value=bulk?'':(c?.notaEstado||'');
+  notaEl._orig=notaEl.value;notaEl._id=id;
+  notaEl.placeholder=bulk?`Se aplicará a los ${sel.size} seleccionados (vacío = no cambia)`:'Ej: pagó por Yape, falta confirmar…';
   document.getElementById('move-modal').style.display='flex';
 };
 window.closeMove=function(){document.getElementById('move-modal').style.display='none';};
@@ -3300,11 +3318,21 @@ window.setStatus=async function(id,status){
   // If contacts are selected, apply to all; otherwise just this one
   const targets=sel.size>0?[...sel]:[id];
   const bulkUpd={};
+  const notaEl=document.getElementById('move-nota');
+  const nota=(notaEl?.value||'').trim();
+  // Individual: guarda si cambió. Masivo: solo si se escribió algo.
+  const writeNota=targets.length>1?!!nota:(nota!==(notaEl?._orig||'').trim());
   targets.forEach(tid=>{
     const c=contacts[tid];if(!c)return;
     bulkUpd[`contacts/${tid}/status`]=status;
+    if(writeNota){
+      bulkUpd[`contacts/${tid}/notaEstado`]=nota;
+      bulkUpd[`contacts/${tid}/notaEstadoAt`]=new Date().toISOString();
+    }
     if(c.status&&c.status!==status){
-      bulkUpd[`contacts/${tid}/statusHistory/${Date.now()}_${tid.slice(-3)}`]={from:c.status,to:status,at:new Date().toISOString(),by:cu.email};
+      const h={from:c.status,to:status,at:new Date().toISOString(),by:cu.email};
+      if(nota)h.nota=nota;
+      bulkUpd[`contacts/${tid}/statusHistory/${Date.now()}_${tid.slice(-3)}`]=h;
     }
   });
   await update(ref(db),bulkUpd);
@@ -3314,6 +3342,49 @@ window.setStatus=async function(id,status){
   if(targets.includes(detailId))renderPanel();
   toast(`Estado "${status}" aplicado a ${n} contacto${n>1?'s':''} ✓`);
 };
+
+// NOTA DEL ESTADO
+function notaEstadoCell(c){
+  const n=c.notaEstado||'';
+  return n
+    ?`<button type="button" class="nota-estado-cell" onclick="openNotaEstado('${c._id}')" title="${escAttr(n)}">${escHTML(n)}</button>`
+    :`<button type="button" class="nota-estado-cell empty" onclick="openNotaEstado('${c._id}')" title="Agregar nota">＋ nota</button>`;
+}
+let _notaEstadoId=null;
+window.openNotaEstado=function(id){
+  const c=contacts[id];if(!c)return;
+  _notaEstadoId=id;
+  document.getElementById('nota-estado-name').textContent=`${c.nombre||''} · ${c.status||'Sin estado'}`;
+  const inp=document.getElementById('nota-estado-input');
+  inp.value=c.notaEstado||'';
+  document.getElementById('nota-estado-modal').style.display='flex';
+  setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);},30);
+};
+window.closeNotaEstado=function(){document.getElementById('nota-estado-modal').style.display='none';_notaEstadoId=null;};
+window.saveNotaEstado=async function(clear){
+  const id=_notaEstadoId;if(!id)return;
+  const nota=clear?'':document.getElementById('nota-estado-input').value.trim();
+  await update(ref(db,`contacts/${id}`),{notaEstado:nota,notaEstadoAt:new Date().toISOString(),updatedAt:new Date().toISOString(),updatedBy:cu.email});
+  closeNotaEstado();
+  if(detailId===id)renderPanel();
+  toast(nota?'Nota guardada ✓':'Nota borrada');
+};
+window.saveMoveNotaOnly=async function(){
+  const el=document.getElementById('move-nota');
+  const nota=el.value.trim();
+  const targets=sel.size>0?[...sel]:[el._id];
+  if(targets.length>1&&!nota){toast('Escribe una nota primero');return;}
+  const upd={};const now=new Date().toISOString();
+  targets.forEach(tid=>{if(!contacts[tid])return;upd[`contacts/${tid}/notaEstado`]=nota;upd[`contacts/${tid}/notaEstadoAt`]=now;});
+  await update(ref(db),upd);
+  closeMove();
+  if(targets.includes(detailId))renderPanel();
+  toast(targets.length>1?`Nota aplicada a ${targets.length} contactos ✓`:'Nota guardada ✓');
+};
+document.getElementById('nota-estado-input')?.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();window.saveNotaEstado();}
+  if(e.key==='Escape')window.closeNotaEstado();
+});
 
 // DETAIL
 window.openDetail=function(id){detailId=id;window._detailId=id;renderPanel();document.getElementById('side-panel').classList.add('open');};
@@ -3355,12 +3426,13 @@ function renderPanel(){
       </div>
     </div>
     <div class="panel-row"><span class="panel-label">Estado</span><span class="pill ${SC[c.status]||''}" onclick="openMove('${detailId}')">${SE[c.status]||''} ${c.status||'—'}</span></div>
+    <div class="nota-estado-panel${c.notaEstado?'':' empty'}" onclick="openNotaEstado('${detailId}')" title="Clic para editar la nota">${c.notaEstado?'📝 '+escHTML(c.notaEstado):'📝 Agregar nota del estado…'}</div>
     ${(c._noEsperar||c.status==='No esperar')?`<div style="background:#fff0e0;border:1px solid #e07030;border-radius:var(--r);padding:8px 12px;margin-bottom:8px;font-size:13px;color:#c0390b;display:flex;align-items:center;gap:8px"><span class="scissors-anim" style="font-size:18px">✂️</span><span><strong>No esperar</strong> — Este cliente siempre promete pagar pero no cumple. No dar más tiempo.</span></div>`:''}
     ${g?`<div class="panel-row"><span class="panel-label">Grupo</span><span style="font-size:12px;display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:${g.color};display:inline-block"></span>${g.name}</span></div>`:''}
     ${c.tipo?`<div class="panel-row"><span class="panel-label">Tipo</span><span class="pill ${SC[c.tipo]||''}" style="cursor:default">${SE[c.tipo]||''} ${c.tipo}</span></div>`:''}
     ${c.notas?`<div class="panel-row" style="align-items:flex-start"><span class="panel-label">Notas</span><span style="font-size:13px;color:var(--text-muted);text-align:right;max-width:220px;white-space:normal">${c.notas}</span></div>`:''}
     <div class="section-title">Historial de estados</div>
-    <div>${hist.length?hist.map(h=>`<div class="history-item"><span class="pill ${SC[h.from]||''}" style="cursor:default;font-size:10px">${h.from}</span><span style="color:var(--text-hint)">→</span><span class="pill ${SC[h.to]||''}" style="cursor:default;font-size:10px">${h.to}</span><span style="color:var(--text-hint);font-size:10px;margin-left:auto">${h.at?new Date(h.at).toLocaleDateString('es-PE'):''}</span></div>`).join(''):'<div style="font-size:13px;color:var(--text-hint)">Sin cambios</div>'}</div>`;
+    <div>${hist.length?hist.map(h=>`<div class="history-item"><span class="pill ${SC[h.from]||''}" style="cursor:default;font-size:10px">${h.from}</span><span style="color:var(--text-hint)">→</span><span class="pill ${SC[h.to]||''}" style="cursor:default;font-size:10px">${h.to}</span><span style="color:var(--text-hint);font-size:10px;margin-left:auto">${h.at?new Date(h.at).toLocaleDateString('es-PE'):''}</span></div>${h.nota?`<div style="font-size:11px;color:var(--text-muted);margin:-2px 0 6px 4px">📝 ${escHTML(h.nota)}</div>`:''}`).join(''):'<div style="font-size:13px;color:var(--text-hint)">Sin cambios</div>'}</div>`;
   const ups=updates[detailId]?Object.values(updates[detailId]).reverse():[];
   document.getElementById('panel-updates').innerHTML=ups.length
     ?ups.map(u=>`<div class="update-item">${u.text}<div class="update-meta">${u.user} · ${u.date}</div></div>`).join('')
@@ -3883,6 +3955,7 @@ if(saved){
               <th onclick="doSort('vencimiento')">Vencimiento</th>
               <th>Telegram</th>
               <th onclick="doSort('status')">Estado</th>
+              <th>Nota</th>
               <th>Acciones</th>
             </tr></thead>
             <tbody id="tbody"></tbody>
@@ -4023,7 +4096,23 @@ if(saved){
   <div class="modal" style="max-width:400px"><h2>Cambiar estado</h2>
     <p style="font-size:13px;color:var(--text-muted);margin-bottom:1rem" id="move-name"></p>
     <div class="status-grid" id="status-grid"></div>
-    <div class="modal-footer"><button class="btn" onclick="closeMove()">Cancelar</button></div>
+    <div class="form-group" style="margin-top:12px"><label>📝 Nota / motivo del estado (opcional)</label>
+      <textarea id="move-nota" rows="2" maxlength="300" placeholder="Ej: pagó por Yape, falta confirmar…" style="width:100%;resize:vertical"></textarea></div>
+    <div class="modal-footer"><button class="btn" onclick="closeMove()">Cancelar</button><button class="btn" id="move-nota-only" onclick="saveMoveNotaOnly()">Guardar solo nota</button></div>
+  </div>
+</div>
+
+<!-- NOTA DEL ESTADO -->
+<div class="overlay" id="nota-estado-modal" style="display:none" onclick="if(event.target===this)closeNotaEstado()">
+  <div class="modal" style="max-width:420px"><h2>📝 Nota del estado</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:.75rem" id="nota-estado-name"></p>
+    <div class="form-group"><textarea id="nota-estado-input" rows="4" maxlength="300" placeholder="¿Por qué tiene este estado? Ej: dijo que paga el viernes" style="width:100%;resize:vertical"></textarea></div>
+    <div style="font-size:11px;color:var(--text-hint);margin-top:4px">Ctrl+Enter para guardar</div>
+    <div class="modal-footer">
+      <button class="btn red" onclick="saveNotaEstado(true)">Borrar nota</button>
+      <button class="btn" onclick="closeNotaEstado()">Cancelar</button>
+      <button class="btn green" onclick="saveNotaEstado()">Guardar</button>
+    </div>
   </div>
 </div>
 
