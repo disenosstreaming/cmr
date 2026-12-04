@@ -1,7 +1,7 @@
 // Service worker del CRM móvil.
 // Red primero: siempre intenta traer la versión nueva; si no hay internet usa la copia guardada.
 // Para forzar que todos descarguen cambios, sube el número de CACHE.
-const CACHE='crm-mobile-v1';
+const CACHE='crm-mobile-v2';
 const SHELL=['./mobile.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{
